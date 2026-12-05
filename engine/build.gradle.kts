@@ -14,6 +14,7 @@ sourceSets.main {
 
 dependencies {
     implementation(project(":core-model"))
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.json.schema.validator)
     testImplementation(kotlin("test"))
 }

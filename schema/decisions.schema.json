@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AnwarShahriar/Sift/schema/decisions.schema.json",
+  "title": "Sift decisions file",
+  "description": "decisions.json: the reviewer's intents, beside review.json in .sift/<pr>/. The UI writes round; sync marks it synced and adds tracked follow-ups. Never holds anything Sift decided by itself: verdicts and scores stay in review.json. Rules that need review.json are checked by scripts/validate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "round", "tracked"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "pr", "reviewer", "updatedAt"],
+      "properties": {
+        "schemaVersion": {"description": "Major.minor. A reader accepts any minor of the major it knows.", "type": "string", "pattern": "^1\\.[0-9]+$"},
+        "pr": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["number", "repo"],
+          "properties": {
+            "number": {"type": "integer", "minimum": 1},
+            "repo": {"description": "owner/name", "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"}
+          }
+        },
+        "reviewer": {"description": "GitHub login of the reviewer; comments and the review post as them.", "$ref": "#/$defs/login"},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "round": {
+      "description": "Decisions on the current review.json. Null before the reviewer opens it; replaced when a Re-prepare starts a new round.",
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/round"}]
+    },
+    "tracked": {
+      "description": "Follow-ups Sift keeps watching across rounds until the reviewer closes them. Sync adds one per posted comment, with the comment's id.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/trackedFollowUp"}
+    }
+  },
+  "$defs": {
+    "id": {"$ref": "review.schema.json#/$defs/id"},
+    "sha": {"$ref": "review.schema.json#/$defs/sha"},
+    "path": {"$ref": "review.schema.json#/$defs/path"},
+    "line": {"$ref": "review.schema.json#/$defs/line"},
+    "text": {"$ref": "review.schema.json#/$defs/text"},
+    "login": {"description": "GitHub login.", "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"},
+    "commentType": {
+      "description": "change-requested or question. Picked when commenting (prefilled from the wording); the reviewer can flip it later.",
+      "enum": ["change-requested", "question"]
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewSha", "cards", "comments", "followUps", "submit", "synced"],
+      "properties": {
+        "reviewSha": {"description": "meta.headSha of the review.json these decisions are about.", "$ref": "#/$defs/sha"},
+        "cards": {
+          "description": "One entry per swiped card. Undo removes the entry.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/cardDecision"}
+        },
+        "comments": {"type": "array", "items": {"$ref": "#/$defs/comment"}},
+        "followUps": {
+          "description": "What the reviewer did with each follow-up card this round.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/followUpResolution"}
+        },
+        "submit": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/submit"}]},
+        "synced": {
+          "description": "Set by sync once the review, its comments and thread resolutions are on GitHub.",
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/synced"}]
+        }
+      }
+    },
+    "cardDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "verdict", "codeOpened", "signOff"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "verdict": {"description": "fine: swiped right (green). dig-in: swiped left (red), goes to the red queue.", "enum": ["fine", "dig-in"]},
+        "codeOpened": {"description": "The reviewer opened 'show me the code'. Required before fine counts on a card scored 7+.", "type": "boolean"},
+        "signOff": {
+          "description": "Hard-gate cards only: fine on a hard gate is a named sign-off.",
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/signOff"}]
+        }
+      },
+      "if": {"properties": {"verdict": {"const": "dig-in"}}},
+      "then": {"properties": {"signOff": {"type": "null"}}}
+    },
+    "signOff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "reason", "at"],
+      "properties": {
+        "name": {"description": "Who signs off, as shown on the sign-off button.", "$ref": "#/$defs/text"},
+        "reason": {"description": "Why it's OK.", "$ref": "#/$defs/text"},
+        "at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "comment": {
+      "description": "A review comment anchored to a card's snippet. Posts as a GitHub review comment on sync.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "cardId", "file", "side", "startLine", "endLine", "type", "text", "mentions"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "cardId": {"$ref": "#/$defs/id"},
+        "file": {"$ref": "#/$defs/path"},
+        "side": {"enum": ["old", "new"]},
+        "startLine": {"$ref": "#/$defs/line"},
+        "endLine": {"$ref": "#/$defs/line"},
+        "type": {"$ref": "#/$defs/commentType"},
+        "text": {"$ref": "#/$defs/text"},
+        "mentions": {
+          "description": "People tagged with @ in the text: logins or org/team.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(/[A-Za-z0-9._-]+)?$"}
+        }
+      }
+    },
+    "followUpResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["followUpId", "resolution", "reply"],
+      "properties": {
+        "followUpId": {"description": "A follow-up in review.json and in tracked.", "$ref": "#/$defs/id"},
+        "resolution": {
+          "description": "sorted: satisfied; sync resolves the thread and closes the follow-up. not-yet: still open; the reply posts to the thread.",
+          "enum": ["sorted", "not-yet"]
+        },
+        "reply": {"description": "Reply posted to the thread. Required for not-yet.", "oneOf": [{"type": "null"}, {"$ref": "#/$defs/text"}]}
+      },
+      "if": {"properties": {"resolution": {"const": "not-yet"}}},
+      "then": {"properties": {"reply": {"$ref": "#/$defs/text"}}}
+    },
+    "submit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["choice", "body", "at"],
+      "properties": {
+        "choice": {
+          "description": "pending: submitted while the build is red, approval to follow. comment: the only option on the reviewer's own PR.",
+          "enum": ["approve", "request-changes", "pending", "comment"]
+        },
+        "body": {"description": "Review summary, if any. Sync appends the hard-gate sign-offs.", "oneOf": [{"type": "null"}, {"$ref": "#/$defs/text"}]},
+        "at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "synced": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "reviewUrl"],
+      "properties": {
+        "at": {"type": "string", "format": "date-time"},
+        "reviewUrl": {"type": "string", "format": "uri", "pattern": "^https://"}
+      }
+    },
+    "trackedFollowUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "text", "file", "side", "startLine", "endLine", "commit", "thread", "createdAt", "status", "closedAt"],
+      "properties": {
+        "id": {"description": "Same id as the comment it came from.", "$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/commentType"},
+        "text": {"$ref": "#/$defs/text"},
+        "file": {"description": "Null for a comment on the PR as a whole.", "oneOf": [{"type": "null"}, {"$ref": "#/$defs/path"}]},
+        "side": {"enum": ["old", "new", null]},
+        "startLine": {"type": ["integer", "null"], "minimum": 1},
+        "endLine": {"type": ["integer", "null"], "minimum": 1},
+        "commit": {"description": "Head commit the comment was made on.", "$ref": "#/$defs/sha"},
+        "thread": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "url"],
+          "properties": {
+            "id": {"description": "GitHub review thread node id.", "$ref": "#/$defs/text"},
+            "url": {"type": "string", "format": "uri"}
+          }
+        },
+        "createdAt": {"type": "string", "format": "date-time"},
+        "status": {"description": "Only the reviewer closes a follow-up; Sift never does.", "enum": ["open", "closed"]},
+        "closedAt": {"type": ["string", "null"], "format": "date-time"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"file": {"type": "null"}}},
+          "then": {"properties": {"side": {"const": null}, "startLine": {"const": null}, "endLine": {"const": null}}},
+          "else": {"properties": {"side": {"enum": ["old", "new"]}, "startLine": {"type": "integer"}, "endLine": {"type": "integer"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "closed"}}},
+          "then": {"properties": {"closedAt": {"type": "string"}}},
+          "else": {"properties": {"closedAt": {"type": "null"}}}
+        }
+      ]
+    }
+  }
+}

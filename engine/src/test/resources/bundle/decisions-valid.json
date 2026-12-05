@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "pr": { "number": 12, "repo": "example-org/example-app" },
+    "reviewer": "a-reviewer",
+    "updatedAt": "2026-11-25T11:00:00Z"
+  },
+  "round": {
+    "reviewSha": "2222222222222222222222222222222222222222",
+    "cards": [
+      {
+        "cardId": "ci-cd-gradle",
+        "verdict": "fine",
+        "codeOpened": true,
+        "signOff": { "name": "A Reviewer", "reason": "Plugin is our own, pinned to a release.", "at": "2026-11-25T10:40:00Z" }
+      },
+      { "cardId": "components-promo-card", "verdict": "dig-in", "codeOpened": true, "signOff": null },
+      { "cardId": "naming-spot-check", "verdict": "fine", "codeOpened": false, "signOff": null }
+    ],
+    "comments": [
+      {
+        "id": "c-promo-card",
+        "cardId": "components-promo-card",
+        "file": "app/src/main/kotlin/PromoCard.kt",
+        "side": "new",
+        "startLine": 11,
+        "endLine": 11,
+        "type": "question",
+        "text": "Could this be a compact style on PromoBanner? @design-lead, thoughts?",
+        "mentions": ["design-lead"]
+      }
+    ],
+    "followUps": [
+      { "followUpId": "fu-1", "resolution": "sorted", "reply": null },
+      { "followUpId": "fu-2", "resolution": "not-yet", "reply": "Still curious about this one." }
+    ],
+    "submit": { "choice": "pending", "body": "Waiting on the iOS build.", "at": "2026-11-25T10:55:00Z" },
+    "synced": { "at": "2026-11-25T11:00:00Z", "reviewUrl": "https://github.com/example-org/example-app/pull/12#pullrequestreview-3" }
+  },
+  "tracked": [
+    {
+      "id": "fu-1",
+      "type": "change-requested",
+      "text": "Please use the spacing token here.",
+      "file": "app/src/main/kotlin/PromoCard.kt",
+      "side": "new",
+      "startLine": 20,
+      "endLine": 20,
+      "commit": "1111111111111111111111111111111111111111",
+      "thread": { "id": "PRRT_example1", "url": "https://github.com/example-org/example-app/pull/12#discussion_r1" },
+      "createdAt": "2026-11-24T09:00:00Z",
+      "status": "closed",
+      "closedAt": "2026-11-25T11:00:00Z"
+    },
+    {
+      "id": "fu-2",
+      "type": "question",
+      "text": "Why a new card instead of extending the banner?",
+      "file": null,
+      "side": null,
+      "startLine": null,
+      "endLine": null,
+      "commit": "1111111111111111111111111111111111111111",
+      "thread": { "id": "PRRT_example2", "url": "https://github.com/example-org/example-app/pull/12#discussion_r2" },
+      "createdAt": "2026-11-24T09:00:00Z",
+      "status": "open",
+      "closedAt": null
+    },
+    {
+      "id": "c-promo-card",
+      "type": "question",
+      "text": "Could this be a compact style on PromoBanner? @design-lead, thoughts?",
+      "file": "app/src/main/kotlin/PromoCard.kt",
+      "side": "new",
+      "startLine": 11,
+      "endLine": 11,
+      "commit": "2222222222222222222222222222222222222222",
+      "thread": { "id": "PRRT_example3", "url": "https://github.com/example-org/example-app/pull/12#discussion_r3" },
+      "createdAt": "2026-11-25T11:00:00Z",
+      "status": "open",
+      "closedAt": null
+    }
+  ]
+}
