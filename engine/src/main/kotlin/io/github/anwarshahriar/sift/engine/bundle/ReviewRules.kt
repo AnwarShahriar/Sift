@@ -1,6 +1,6 @@
 package io.github.anwarshahriar.sift.engine.bundle
 
-import tools.jackson.databind.JsonNode
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Rules for review.json that JSON Schema can't express. Runs only on a document that already
@@ -9,13 +9,13 @@ import tools.jackson.databind.JsonNode
  * Not checked here: that evidence maps to real diff lines. That needs the diff, so the bundle
  * writer checks it before writing.
  */
-internal class ReviewRules(private val root: JsonNode) {
+internal class ReviewRules(private val root: JsonElement) {
     private val problems = mutableListOf<Problem>()
 
-    private val passes = root["passes"].toList()
-    private val cards = root["cards"].toList()
-    private val followUps = root["followUps"].toList()
-    private val delta = root["delta"].takeUnless { it.isNull }
+    private val passes = root["passes"].items
+    private val cards = root["cards"].items
+    private val followUps = root["followUps"].items
+    private val delta = root["delta"].orNull()
 
     fun check(): List<Problem> {
         uniqueIds("passes", passes)
@@ -33,7 +33,7 @@ internal class ReviewRules(private val root: JsonNode) {
         problems += Problem(path, message)
     }
 
-    private fun uniqueIds(section: String, items: List<JsonNode>) {
+    private fun uniqueIds(section: String, items: List<JsonElement>) {
         val seen = mutableSetOf<String>()
         items.forEachIndexed { i, item ->
             val id = item.str("id")!!
@@ -43,7 +43,7 @@ internal class ReviewRules(private val root: JsonNode) {
 
     private fun passRules() {
         val buildPassing = root["status"]["build"].str("state") == "passing"
-        val spotChecks = passes.withIndex().filter { (_, p) -> p["spotCheck"].booleanValue() }
+        val spotChecks = passes.withIndex().filter { (_, p) -> p["spotCheck"].bool }
         if (spotChecks.size > 1) {
             problem("/passes/${spotChecks[1].index}/spotCheck", "at most one spot check per review")
         }
@@ -53,7 +53,7 @@ internal class ReviewRules(private val root: JsonNode) {
             if (state == "awaiting-build" && buildPassing) {
                 problem("/passes/$i/state", "awaiting-build but the build is passing")
             }
-            val shown = state == "ran" && (!pass["collapsed"].booleanValue() || pass["spotCheck"].booleanValue())
+            val shown = state == "ran" && (!pass["collapsed"].bool || pass["spotCheck"].bool)
             if (shown && cards.none { it.str("passId") == id }) {
                 problem("/passes/$i", "pass \"$id\" is shown (not collapsed) but has no cards")
             }
@@ -62,7 +62,7 @@ internal class ReviewRules(private val root: JsonNode) {
 
     private fun cardRules() {
         val passesById = passes.associateBy { it.str("id")!! }
-        val deltaFiles: Set<String>? = delta?.get("filesChanged")?.toList()?.map { node: JsonNode -> node.stringValue() }?.toSet()
+        val deltaFiles = delta?.get("filesChanged")?.strings?.toSet()
         cards.forEachIndexed { i, card ->
             val at = "/cards/$i"
             val passId = card.str("passId")!!
@@ -73,39 +73,39 @@ internal class ReviewRules(private val root: JsonNode) {
                 when {
                     pass.str("state") != "ran" ->
                         problem("$at/passId", "pass \"$passId\" did not run (${pass.str("state")})")
-                    pass["collapsed"].booleanValue() && !pass["spotCheck"].booleanValue() ->
+                    pass["collapsed"].bool && !pass["spotCheck"].bool ->
                         problem("$at/passId", "pass \"$passId\" is collapsed, so it has no cards unless it is the spot check")
                 }
-                if (card["hardGate"].booleanValue() != pass["hardGate"].booleanValue()) {
+                if (card["hardGate"].bool != pass["hardGate"].bool) {
                     problem("$at/hardGate", "must match pass \"$passId\" hardGate")
                 }
             }
-            card["evidence"].forEachIndexed { j, ev ->
+            card["evidence"].items.forEachIndexed { j, ev ->
                 lineRange("$at/evidence/$j", ev)
                 val file = ev.str("file")!!
                 if (deltaFiles != null && ev.str("side") == "new" && file !in deltaFiles) {
                     problem("$at/evidence/$j/file", "re-review cards cover only delta.filesChanged; \"$file\" is not in it")
                 }
             }
-            card["context"].forEachIndexed { j, ctx -> lineRange("$at/context/$j", ctx) }
+            card["context"].items.forEachIndexed { j, ctx -> lineRange("$at/context/$j", ctx) }
         }
     }
 
     /** Orders are 0..n-1 with no gaps, hard gates first, then score from high to low. */
     private fun deckOrder() {
-        val orders = cards.map { it["order"].intValue() }
+        val orders = cards.map { it["order"].int }
         if (orders.sorted() != cards.indices.toList()) {
             problem("/cards", "card orders must be 0..${cards.size - 1}, each used once; got ${orders.sorted()}")
             return
         }
-        val deck = cards.withIndex().sortedBy { it.value["order"].intValue() }
+        val deck = cards.withIndex().sortedBy { it.value["order"].int }
         deck.zipWithNext().forEach { (a, b) ->
-            val aGate = a.value["hardGate"].booleanValue()
-            val bGate = b.value["hardGate"].booleanValue()
+            val aGate = a.value["hardGate"].bool
+            val bGate = b.value["hardGate"].bool
             val outOfOrder = when {
                 aGate -> false
                 bGate -> true
-                else -> b.value["score"].intValue() > a.value["score"].intValue()
+                else -> b.value["score"].int > a.value["score"].int
             }
             if (outOfOrder) {
                 problem(
@@ -122,15 +122,19 @@ internal class ReviewRules(private val root: JsonNode) {
             val at = "/followUps/$i"
             val comment = fu["comment"]
             if (!comment["file"].isNull) lineRange("$at/comment", comment)
-            val replies = fu["replies"].toList()
+            val replies = fu["replies"].items
             val authorReplied = replies.any { it.str("author") == prAuthor }
-            if (fu["signals"]["authorReplied"].booleanValue() != authorReplied) {
-                problem("$at/signals/authorReplied", "must be $authorReplied: the replies ${if (authorReplied) "include" else "don't include"} one from $prAuthor")
+            if (fu["signals"]["authorReplied"].bool != authorReplied) {
+                problem(
+                    "$at/signals/authorReplied",
+                    "must be $authorReplied: the replies ${if (authorReplied) "include" else "don't include"} one from $prAuthor",
+                )
             }
             val replyIds = replies.map { it.str("id") }.toSet()
-            fu["evidence"].forEachIndexed { j, ev ->
-                if (ev.has("replyId")) {
-                    if (ev.str("replyId") !in replyIds) problem("$at/evidence/$j/replyId", "no reply with that id in this follow-up")
+            fu["evidence"].items.forEachIndexed { j, ev ->
+                val replyId = ev.str("replyId")
+                if (replyId != null) {
+                    if (replyId !in replyIds) problem("$at/evidence/$j/replyId", "no reply with that id in this follow-up")
                 } else {
                     lineRange("$at/evidence/$j", ev)
                 }
@@ -148,8 +152,8 @@ internal class ReviewRules(private val root: JsonNode) {
         }
     }
 
-    private fun lineRange(at: String, node: JsonNode) {
-        if (node["endLine"].intValue() < node["startLine"].intValue()) {
+    private fun lineRange(at: String, node: JsonElement) {
+        if (node["endLine"].int < node["startLine"].int) {
             problem("$at/endLine", "endLine is before startLine")
         }
     }
