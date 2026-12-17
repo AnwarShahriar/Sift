@@ -70,9 +70,11 @@ No app code. Ends with a schema both fixtures validate against.
 - PR list fixture with #482, #476, #470, #487, #489, #491 in their design states.
 - **Done when:** both bundles validate.
 
-### S0.5 Conventions file
-- `conventions/sift.conventions.md`: Shahriar's style rules, sensitive paths, rubrics and threshold 5 for the v1 passes.
-- **Done when:** every v1 pass has a rubric with concrete anchors.
+### S0.5 Default rulebook and your own rules
+- `conventions/sift.conventions.md`: the default rulebook Sift ships: style rules, sensitive paths, rubrics and threshold 5 for the v1 passes, in a Markdown + front matter format a reviewer can copy and edit.
+- The reviewer's own file (`~/.config/sift/rules.md`) layers on top: turn passes on or off, override rubrics, thresholds and hard gates, add rules. Theirs wins. Documented format plus a merge function in `engine` with tests; review.json records which rulebooks it used.
+- Team rules and custom passes come after v1 (see the spec); the format leaves room for them.
+- **Done when:** every v1 pass has a rubric with concrete anchors, and a sample personal file that turns a pass off and overrides a threshold merges as expected.
 
 ---
 
