@@ -1,0 +1,211 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "pr": {
+      "number": 476,
+      "repo": "example-org/app-mobile",
+      "title": "Profile photo cropper",
+      "author": "ui-agent",
+      "url": "https://github.com/example-org/app-mobile/pull/476"
+    },
+    "headSha": "b2e7d41a9c3f58e06d1b7a2c4e9f3d8a5c0b6e17",
+    "targetBranch": { "base": "develop", "expected": "develop", "check": "matches", "releaseVersion": "v4.12" },
+    "preparedAt": "2026-12-16T10:05:00Z",
+    "worker": { "name": "claude-code", "version": "2.1.0", "model": "claude-opus-5-5" },
+    "conventionsVersion": "1",
+    "budgetUsed": { "units": 1, "inputTokens": 28300, "outputTokens": 3600 }
+  },
+  "status": {
+    "build": { "state": "passing", "failure": null },
+    "review": "ready"
+  },
+  "passes": [
+    { "id": "target-branch", "name": "Target branch", "group": "gates", "state": "ran", "score": 1, "hardGate": false, "reason": "develop, ships in v4.12.", "collapsed": true, "spotCheck": false },
+    { "id": "impact-map", "name": "Impact map", "group": "context", "state": "ran", "score": 2, "hardGate": false, "reason": "No sensitive paths. All in feature/profile.", "collapsed": true, "spotCheck": false },
+    { "id": "collapse-non-reviewables", "name": "Non-reviewables", "group": "context", "state": "skipped", "score": null, "hardGate": false, "reason": "No assets changed since your review.", "collapsed": false, "spotCheck": false },
+    { "id": "components", "name": "Components", "group": "structure", "state": "ran", "score": 2, "hardGate": false, "reason": "CropShape is new; nothing like it in the library.", "collapsed": true, "spotCheck": false },
+    { "id": "naming", "name": "Naming and style", "group": "detail", "state": "ran", "score": 5, "hardGate": false, "reason": "cropRect() grew to four returns.", "collapsed": false, "spotCheck": false },
+    { "id": "tests", "name": "Tests", "group": "detail", "state": "ran", "score": 6, "hardGate": false, "reason": "The new test only proves the enum has three entries.", "collapsed": false, "spotCheck": false },
+    { "id": "security", "name": "Secrets", "group": "sign-off", "state": "ran", "score": 1, "hardGate": false, "reason": "gitleaks found nothing.", "collapsed": true, "spotCheck": false },
+    { "id": "ci-cd", "name": "CI/CD and tooling", "group": "sign-off", "state": "skipped", "score": null, "hardGate": false, "reason": "No workflow or build files touched.", "collapsed": false, "spotCheck": false }
+  ],
+  "cards": [
+    {
+      "id": "tests-crop-shape-trivial",
+      "passId": "tests",
+      "origin": "ai",
+      "title": "CropShapeTest only counts the enum.",
+      "explanation": "It proves CropShape has three entries and never crops anything. A test that crops a square and a circle would prove the new shape works.",
+      "score": 6,
+      "hardGate": false,
+      "evidence": [
+        {
+          "file": "feature/profile/src/test/kotlin/com/example/profile/crop/CropShapeTest.kt",
+          "side": "new",
+          "startLine": 8,
+          "endLine": 11,
+          "snippet": "  @Test\n  fun `has three shapes`() {\n    assertEquals(3, CropShape.entries.size)\n  }"
+        }
+      ],
+      "context": [],
+      "footnotes": [
+        { "kind": "conventions", "label": "Tests prove behaviour", "url": "https://github.com/example-org/app-mobile/blob/develop/conventions/sift.conventions.md#tests" }
+      ],
+      "needsCodeOpened": false,
+      "order": 0
+    },
+    {
+      "id": "naming-crop-rect-returns",
+      "passId": "naming",
+      "origin": "ai",
+      "title": "cropRect() grew to four returns.",
+      "explanation": "Each CropShape returns early. A when expression with one return keeps it to a single exit, as the conventions ask.",
+      "score": 5,
+      "hardGate": false,
+      "evidence": [
+        {
+          "file": "feature/profile/src/main/kotlin/com/example/profile/crop/CropView.kt",
+          "side": "new",
+          "startLine": 58,
+          "endLine": 63,
+          "snippet": "  private fun cropRect(bounds: Rect): Rect {\n    if (shape == CropShape.Circle) return bounds.centeredSquare()\n    if (shape == CropShape.Square) return bounds.centeredSquare()\n    if (bounds.isEmpty) return Rect.Zero\n    return freeRect.intersect(bounds)\n  }"
+        }
+      ],
+      "context": [],
+      "footnotes": [
+        { "kind": "conventions", "label": "Single return", "url": "https://github.com/example-org/app-mobile/blob/develop/conventions/sift.conventions.md#style" }
+      ],
+      "needsCodeOpened": false,
+      "order": 1
+    }
+  ],
+  "followUps": [
+    {
+      "id": "c-crop-shape-enum",
+      "type": "change-requested",
+      "comment": {
+        "text": "Use an enum for the crop shape, not isCircle. Free-form is coming.",
+        "file": "feature/profile/src/main/kotlin/com/example/profile/crop/CropView.kt",
+        "side": "new",
+        "startLine": 33,
+        "endLine": 33,
+        "commit": "7c1d9e3b5a2f8406e9b3c7d1a5f2e8b4c6d0a392",
+        "thread": { "id": "PRRT_kwDOfix476a", "url": "https://github.com/example-org/app-mobile/pull/476#discussion_r1901" }
+      },
+      "replies": [
+        { "id": "PRRC_kwDOfix476a1", "author": "ui-agent", "text": "Switched to CropShape with Circle, Square and Free.", "at": "2026-12-15T16:20:00Z" }
+      ],
+      "signals": { "authorReplied": true, "threadResolved": false, "outdated": true, "linesTouched": true },
+      "verdict": "addressed",
+      "why": "The boolean is gone and every caller passes a CropShape now.",
+      "evidence": [
+        {
+          "file": "feature/profile/src/main/kotlin/com/example/profile/crop/CropView.kt",
+          "side": "old",
+          "startLine": 33,
+          "endLine": 33,
+          "snippet": "  isCircle: Boolean,"
+        },
+        {
+          "file": "feature/profile/src/main/kotlin/com/example/profile/crop/CropView.kt",
+          "side": "new",
+          "startLine": 33,
+          "endLine": 33,
+          "snippet": "  shape: CropShape,"
+        },
+        {
+          "file": "feature/profile/src/main/kotlin/com/example/profile/crop/CropView.kt",
+          "side": "new",
+          "startLine": 88,
+          "endLine": 88,
+          "snippet": "enum class CropShape { Circle, Square, Free }"
+        },
+        { "replyId": "PRRC_kwDOfix476a1", "quote": "Switched to CropShape with Circle, Square and Free." }
+      ]
+    },
+    {
+      "id": "c-tiny-images",
+      "type": "question",
+      "comment": {
+        "text": "What happens with tiny images, say under 64 px?",
+        "file": "feature/profile/src/main/kotlin/com/example/profile/crop/CropView.kt",
+        "side": "new",
+        "startLine": 41,
+        "endLine": 44,
+        "commit": "7c1d9e3b5a2f8406e9b3c7d1a5f2e8b4c6d0a392",
+        "thread": { "id": "PRRT_kwDOfix476b", "url": "https://github.com/example-org/app-mobile/pull/476#discussion_r1902" }
+      },
+      "replies": [
+        { "id": "PRRC_kwDOfix476b1", "author": "ui-agent", "text": "Anything under 128 px skips the cropper and is upscaled first, see ImageGuards.minCropSize.", "at": "2026-12-15T16:24:00Z" }
+      ],
+      "signals": { "authorReplied": true, "threadResolved": false, "outdated": false, "linesTouched": false },
+      "verdict": "answered",
+      "why": "The reply names the guard and the threshold, and ImageGuards already has it.",
+      "evidence": [
+        { "replyId": "PRRC_kwDOfix476b1", "quote": "Anything under 128 px skips the cropper and is upscaled first" }
+      ]
+    },
+    {
+      "id": "c-exif-repository",
+      "type": "change-requested",
+      "comment": {
+        "text": "Move the EXIF rotation into PhotoRepository so the ViewModel stays dumb.",
+        "file": "feature/profile/src/main/kotlin/com/example/profile/ProfilePhotoViewModel.kt",
+        "side": "new",
+        "startLine": 47,
+        "endLine": 52,
+        "commit": "7c1d9e3b5a2f8406e9b3c7d1a5f2e8b4c6d0a392",
+        "thread": { "id": "PRRT_kwDOfix476c", "url": "https://github.com/example-org/app-mobile/pull/476#discussion_r1903" }
+      },
+      "replies": [
+        { "id": "PRRC_kwDOfix476c1", "author": "ui-agent", "text": "Moved the rotation into PhotoRepository.", "at": "2026-12-15T16:31:00Z" }
+      ],
+      "signals": { "authorReplied": true, "threadResolved": false, "outdated": true, "linesTouched": true },
+      "verdict": "partly-addressed",
+      "why": "Uploads rotate in PhotoRepository now, but the preview still rotates in the ViewModel.",
+      "evidence": [
+        {
+          "file": "feature/profile/src/main/kotlin/com/example/profile/data/PhotoRepository.kt",
+          "side": "new",
+          "startLine": 29,
+          "endLine": 30,
+          "snippet": "    val rotated = exif.applyRotation(bitmap)\n    return upload(rotated)"
+        },
+        {
+          "file": "feature/profile/src/main/kotlin/com/example/profile/ProfilePhotoViewModel.kt",
+          "side": "new",
+          "startLine": 44,
+          "endLine": 44,
+          "snippet": "    preview.value = ExifInterface(uri.path).applyRotation(bitmap)"
+        }
+      ]
+    },
+    {
+      "id": "c-portrait-test",
+      "type": "change-requested",
+      "comment": {
+        "text": "Add a test with a portrait image; the cropper assumes landscape.",
+        "file": null,
+        "side": null,
+        "startLine": null,
+        "endLine": null,
+        "commit": "7c1d9e3b5a2f8406e9b3c7d1a5f2e8b4c6d0a392",
+        "thread": { "id": "PRRT_kwDOfix476d", "url": "https://github.com/example-org/app-mobile/pull/476#discussion_r1904" }
+      },
+      "replies": [],
+      "signals": { "authorReplied": false, "threadResolved": false, "outdated": false, "linesTouched": false },
+      "verdict": "open",
+      "why": "No reply and no new test since your comment.",
+      "evidence": []
+    }
+  ],
+  "delta": {
+    "previousSha": "7c1d9e3b5a2f8406e9b3c7d1a5f2e8b4c6d0a392",
+    "filesChanged": [
+      "feature/profile/src/main/kotlin/com/example/profile/crop/CropView.kt",
+      "feature/profile/src/main/kotlin/com/example/profile/data/PhotoRepository.kt",
+      "feature/profile/src/main/kotlin/com/example/profile/ProfilePhotoViewModel.kt",
+      "feature/profile/src/test/kotlin/com/example/profile/crop/CropShapeTest.kt"
+    ]
+  }
+}

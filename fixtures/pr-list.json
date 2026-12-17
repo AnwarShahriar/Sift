@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "viewer": "sift-reviewer",
+    "tab": "review-requested",
+    "fetchedAt": "2026-12-16T10:12:00Z"
+  },
+  "fuel": { "perDay": 10, "used": 2, "refillsAt": "2026-12-17T00:00:00Z" },
+  "autoPrep": false,
+  "prs": [
+    {
+      "number": 482,
+      "repo": "example-org/app-mobile",
+      "title": "Add expired state to onboarding promo",
+      "author": "promo-agent",
+      "url": "https://github.com/example-org/app-mobile/pull/482",
+      "headSha": "4f8a1c2e9b7d3a6f0c5e8b1d4a7f2c9e6b3d0a81",
+      "facts": {
+        "files": 38,
+        "additions": 1842,
+        "deletions": 310,
+        "ci": "failing",
+        "targetBranch": { "base": "epic/onboarding-v2", "expected": null, "check": "unknown" },
+        "touchesBuildFiles": true
+      },
+      "review": { "state": "ready", "cards": 3, "needYou": 2, "awaitingBuild": 2 }
+    },
+    {
+      "number": 476,
+      "repo": "example-org/app-mobile",
+      "title": "Profile photo cropper",
+      "author": "ui-agent",
+      "url": "https://github.com/example-org/app-mobile/pull/476",
+      "headSha": "b2e7d41a9c3f58e06d1b7a2c4e9f3d8a5c0b6e17",
+      "facts": {
+        "files": 14,
+        "additions": 702,
+        "deletions": 90,
+        "ci": "passing",
+        "targetBranch": { "base": "develop", "expected": "develop", "check": "matches" },
+        "touchesBuildFiles": false
+      },
+      "review": {
+        "state": "author-replied",
+        "newCommits": 3,
+        "followUps": { "open": 4, "replied": 3, "linesTouched": 2, "untouched": 1 }
+      }
+    },
+    {
+      "number": 470,
+      "repo": "example-org/app-mobile",
+      "title": "Gate Braze events on consent",
+      "author": "analytics-agent",
+      "url": "https://github.com/example-org/app-mobile/pull/470",
+      "headSha": "e91c3a7d2b5f4086c1e9d3b7a2f5c8e4d6b0a173",
+      "facts": {
+        "files": 7,
+        "additions": 164,
+        "deletions": 20,
+        "ci": "passing",
+        "targetBranch": { "base": "develop", "expected": "develop", "check": "matches" },
+        "touchesBuildFiles": true
+      },
+      "review": {
+        "state": "in-review",
+        "progress": ["dig-in", "fine", "fine", "fine", "fine", "undecided", "undecided", "undecided"],
+        "openHardGates": 1
+      }
+    },
+    {
+      "number": 487,
+      "repo": "example-org/app-mobile",
+      "title": "Move settings to Navigation 3",
+      "author": "nav-agent",
+      "url": "https://github.com/example-org/app-mobile/pull/487",
+      "headSha": "3a5c7e9b1d2f4608a3c5e7b9d1f2a4c6e8b0d295",
+      "facts": {
+        "files": 21,
+        "additions": 906,
+        "deletions": 644,
+        "ci": "passing",
+        "targetBranch": { "base": "develop", "expected": "develop", "check": "matches" },
+        "touchesBuildFiles": false
+      },
+      "review": { "state": "preparing", "passesDone": 6, "passesTotal": 11 }
+    },
+    {
+      "number": 489,
+      "repo": "example-org/app-mobile",
+      "title": "Retry weight-log sync when offline",
+      "author": "sync-agent",
+      "url": "https://github.com/example-org/app-mobile/pull/489",
+      "headSha": "c84e2a6f0b9d3157e8c2a6f4b0d9e3c7a5f1b826",
+      "facts": {
+        "files": 9,
+        "additions": 311,
+        "deletions": 42,
+        "ci": "passing",
+        "targetBranch": { "base": "develop", "expected": "develop", "check": "matches" },
+        "touchesBuildFiles": false
+      },
+      "review": { "state": "queued", "position": 1 }
+    },
+    {
+      "number": 491,
+      "repo": "example-org/backend-gateway",
+      "title": "Bump Ktor to 3.4",
+      "author": "deps-bot",
+      "url": "https://github.com/example-org/backend-gateway/pull/491",
+      "headSha": "5d9f1b3e7a2c6048d5f9b3e1a7c2d6f0b4e8a537",
+      "facts": {
+        "files": 4,
+        "additions": 18,
+        "deletions": 18,
+        "ci": "passing",
+        "targetBranch": { "base": "develop", "expected": "develop", "check": "matches" },
+        "touchesBuildFiles": true
+      },
+      "review": { "state": "not-prepared" }
+    }
+  ]
+}

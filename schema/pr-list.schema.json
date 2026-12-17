@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AnwarShahriar/Sift/schema/pr-list.schema.json",
+  "title": "Sift PR list",
+  "description": "pr-list.json: what the PR list screen shows. The engine writes it from gh, the queue and the .sift/ bundles; every UI only reads it. No AI goes into it: quick facts and follow-up signals are free. Rules that need more than one field are checked by scripts/validate on top of this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "fuel", "autoPrep", "prs"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "viewer", "tab", "fetchedAt"],
+      "properties": {
+        "schemaVersion": {"description": "Major.minor. A reader accepts any minor of the major it knows.", "type": "string", "pattern": "^1\\.[0-9]+$"},
+        "viewer": {"description": "GitHub login gh is signed in as.", "$ref": "decisions.schema.json#/$defs/login"},
+        "tab": {"description": "Which PRs were asked for.", "enum": ["review-requested", "all-open", "mine"]},
+        "fetchedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "fuel": {
+      "description": "Today's review budget. Prepare and Re-prepare each use one unit.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["perDay", "used", "refillsAt"],
+      "properties": {
+        "perDay": {"type": "integer", "minimum": 0},
+        "used": {"type": "integer", "minimum": 0},
+        "refillsAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "autoPrep": {"description": "The opt-in auto-prep setting.", "type": "boolean"},
+    "prs": {
+      "description": "Open PRs in the order gh returned them. The UI groups them by review state.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/pr"}
+    }
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "pr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "repo", "title", "author", "url", "headSha", "facts", "review"],
+      "properties": {
+        "number": {"type": "integer", "minimum": 1},
+        "repo": {"description": "owner/name", "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"},
+        "title": {"$ref": "review.schema.json#/$defs/text"},
+        "author": {"description": "GitHub login of the PR author.", "$ref": "review.schema.json#/$defs/text"},
+        "url": {"type": "string", "format": "uri", "pattern": "^https://"},
+        "headSha": {"$ref": "review.schema.json#/$defs/sha"},
+        "facts": {"$ref": "#/$defs/facts"},
+        "review": {"$ref": "#/$defs/review"}
+      }
+    },
+    "facts": {
+      "description": "Quick facts from gh and scripts, no AI.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "additions", "deletions", "ci", "targetBranch", "touchesBuildFiles"],
+      "properties": {
+        "files": {"$ref": "#/$defs/count"},
+        "additions": {"$ref": "#/$defs/count"},
+        "deletions": {"$ref": "#/$defs/count"},
+        "ci": {
+          "description": "From Actions runs and commit statuses on the head commit. none: nothing reported.",
+          "enum": ["passing", "failing", "pending", "none"]
+        },
+        "targetBranch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["base", "expected", "check"],
+          "properties": {
+            "base": {"$ref": "review.schema.json#/$defs/text"},
+            "expected": {"$ref": "review.schema.json#/$defs/nullableText"},
+            "check": {"enum": ["matches", "mismatch", "unknown"]}
+          },
+          "if": {"properties": {"expected": {"type": "null"}}},
+          "then": {"properties": {"check": {"const": "unknown"}}},
+          "else": {"properties": {"check": {"enum": ["matches", "mismatch"]}}}
+        },
+        "touchesBuildFiles": {"description": "Workflow, build or tooling files changed.", "type": "boolean"}
+      }
+    },
+    "review": {
+      "description": "Where Sift's review of this PR stands.",
+      "type": "object",
+      "required": ["state"],
+      "properties": {
+        "state": {"enum": ["not-prepared", "queued", "preparing", "failed", "ready", "in-review", "stale", "author-replied"]}
+      },
+      "oneOf": [
+        {
+          "description": "No bundle yet. Prepare uses one unit of fuel.",
+          "additionalProperties": false,
+          "properties": {"state": {"const": "not-prepared"}}
+        },
+        {
+          "description": "Waiting in the one-at-a-time queue.",
+          "additionalProperties": false,
+          "required": ["position"],
+          "properties": {
+            "state": {"const": "queued"},
+            "position": {"description": "1 = runs next.", "type": "integer", "minimum": 1}
+          }
+        },
+        {
+          "description": "The worker is running.",
+          "additionalProperties": false,
+          "required": ["passesDone", "passesTotal"],
+          "properties": {
+            "state": {"const": "preparing"},
+            "passesDone": {"$ref": "#/$defs/count"},
+            "passesTotal": {"type": "integer", "minimum": 1}
+          }
+        },
+        {
+          "description": "The last preparation stopped. Nothing it wrote was kept.",
+          "additionalProperties": false,
+          "required": ["passesDone", "passesTotal", "reason", "logPath"],
+          "properties": {
+            "state": {"const": "failed"},
+            "passesDone": {"$ref": "#/$defs/count"},
+            "passesTotal": {"type": "integer", "minimum": 1},
+            "reason": {"description": "What stopped it, in plain words.", "$ref": "review.schema.json#/$defs/oneLine"},
+            "logPath": {"description": "Local worker log, if one was kept.", "type": ["string", "null"], "minLength": 1}
+          }
+        },
+        {
+          "description": "A bundle for the head commit, not opened yet.",
+          "additionalProperties": false,
+          "required": ["cards", "needYou", "awaitingBuild"],
+          "properties": {
+            "state": {"const": "ready"},
+            "cards": {"$ref": "#/$defs/count"},
+            "needYou": {"description": "Cards that are hard gates or scored 7+.", "$ref": "#/$defs/count"},
+            "awaitingBuild": {"description": "Passes waiting on a green build.", "$ref": "#/$defs/count"}
+          }
+        },
+        {
+          "description": "The reviewer has started deciding cards.",
+          "additionalProperties": false,
+          "required": ["progress", "openHardGates"],
+          "properties": {
+            "state": {"const": "in-review"},
+            "progress": {
+              "description": "One entry per card in deck order.",
+              "type": "array",
+              "minItems": 1,
+              "items": {"enum": ["fine", "dig-in", "undecided"]}
+            },
+            "openHardGates": {"description": "Hard-gate cards not signed off yet.", "$ref": "#/$defs/count"}
+          }
+        },
+        {
+          "description": "New commits since the bundle's head. Re-prepare uses one unit of fuel.",
+          "additionalProperties": false,
+          "required": ["newCommits"],
+          "properties": {
+            "state": {"const": "stale"},
+            "newCommits": {"type": "integer", "minimum": 1}
+          }
+        },
+        {
+          "description": "Stale, and the author replied to tracked follow-ups. Counts are free signals; verdicts need Re-prepare.",
+          "additionalProperties": false,
+          "required": ["newCommits", "followUps"],
+          "properties": {
+            "state": {"const": "author-replied"},
+            "newCommits": {"$ref": "#/$defs/count"},
+            "followUps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["open", "replied", "linesTouched", "untouched"],
+              "properties": {
+                "open": {"description": "Tracked follow-ups the reviewer hasn't closed.", "type": "integer", "minimum": 1},
+                "replied": {"description": "Open ones the author replied to.", "$ref": "#/$defs/count"},
+                "linesTouched": {"description": "Open ones whose lines new commits changed.", "$ref": "#/$defs/count"},
+                "untouched": {"description": "Open ones with neither a reply nor a change.", "$ref": "#/$defs/count"}
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -14,10 +14,11 @@ data class Problem(val path: String, val message: String) {
     override fun toString() = "${path.ifEmpty { "(document)" }}: $message"
 }
 
-/** The files a review bundle (`.sift/<pr>/`) can hold, each with its schema. */
+/** The files Sift validates, each with its schema: a review bundle's (`.sift/<pr>/`) two, and the PR list. */
 enum class BundleFile(val fileName: String, val schemaName: String) {
     REVIEW("review.json", "review.schema.json"),
     DECISIONS("decisions.json", "decisions.schema.json"),
+    PR_LIST("pr-list.json", "pr-list.schema.json"),
     ;
 
     companion object {
@@ -69,6 +70,11 @@ class BundleValidator {
                     "decisions.json not cross-checked: no review.json beside it"
                 }
             }
+        }
+
+        files[BundleFile.PR_LIST]?.let { json ->
+            val shaped = checkShape(BundleFile.PR_LIST, json)
+            problems[BundleFile.PR_LIST] = shaped.validRoot?.let { PrListRules(it).check() } ?: shaped.problems
         }
         return BundleReport(problems, notes)
     }

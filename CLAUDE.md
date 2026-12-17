@@ -27,7 +27,8 @@ Needs JDK 21 (`JAVA_HOME`). Versions live in `gradle/libs.versions.toml`.
 
 - `./gradlew build`: compile and test everything
 - `./gradlew :app-desktop:run`: launch the desktop app
-- `scripts/validate <bundle-dir | file>...`: check `review.json` and `decisions.json` against `schema/` plus the cross-field rules in `engine` (`bundle/*Rules.kt`)
+- `scripts/validate <bundle-dir | file>...`: check `review.json`, `decisions.json` and `pr-list.json` against `schema/` plus the cross-field rules in `engine` (`bundle/*Rules.kt`)
+- `fixtures/`: design fixtures (#482, #476 bundles and the PR list) the UI is built against; `./gradlew build` and CI keep them valid
 
 ## Workflow
 
