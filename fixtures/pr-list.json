@@ -23,7 +23,7 @@
         "targetBranch": { "base": "epic/onboarding-v2", "expected": null, "check": "unknown" },
         "touchesBuildFiles": true
       },
-      "review": { "state": "ready", "cards": 3, "needYou": 2, "awaitingBuild": 2 }
+      "review": { "state": "ready", "cards": 4, "needYou": 3, "awaitingBuild": 2 }
     },
     {
       "number": 476,

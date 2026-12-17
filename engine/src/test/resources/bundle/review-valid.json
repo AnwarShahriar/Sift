@@ -53,6 +53,7 @@
       "context": [],
       "footnotes": [],
       "needsCodeOpened": false,
+      "dataFlow": null,
       "order": 0
     },
     {
@@ -73,6 +74,7 @@
         { "kind": "conventions", "label": "Extend before you add", "url": "https://github.com/example-org/example-app/blob/main/conventions.md#components" }
       ],
       "needsCodeOpened": true,
+      "dataFlow": null,
       "order": 1
     },
     {
@@ -89,6 +91,7 @@
       "context": [],
       "footnotes": [],
       "needsCodeOpened": false,
+      "dataFlow": null,
       "order": 2
     }
   ],

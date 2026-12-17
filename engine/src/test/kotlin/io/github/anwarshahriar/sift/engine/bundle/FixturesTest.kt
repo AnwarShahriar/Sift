@@ -26,6 +26,19 @@ class FixturesTest {
         }
     }
 
+    private fun reviewProblems(edit: JsonDoc.() -> Unit): List<Problem> =
+        validator.validate(BundleFile.REVIEW, JsonDoc(Json.parseToJsonElement(fixture("pr-482/review.json"))).apply(edit).toString())
+
+    @Test
+    fun `data flow sits only on a hard-gate card`() {
+        val found = reviewProblems { set("/cards/2/dataFlow", get("/cards/1/dataFlow")) }
+        assertTrue(found.any { it.path == "/cards/2/dataFlow" && it.message.contains("only hard-gate") }, found.joinToString("\n"))
+    }
+
+    @Test
+    fun `data flow names at least one field`() =
+        assertTrue(reviewProblems { set("/cards/1/dataFlow/fields", kotlinx.serialization.json.JsonArray(emptyList())) }.isNotEmpty())
+
     @Test
     fun `pr list validates`() = assertEquals(emptyList(), prListProblems {})
 
@@ -73,7 +86,7 @@ class FixturesTest {
 
     @Test
     fun `cards needing you are among the cards`() = assertProblem("/prs/0/review/needYou", "more than cards") {
-        set("/prs/0/review/needYou", 4)
+        set("/prs/0/review/needYou", 5)
     }
 
     @Test

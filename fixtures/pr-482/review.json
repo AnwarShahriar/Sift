@@ -43,6 +43,7 @@
     { "id": "naming", "name": "Naming and style", "group": "detail", "state": "ran", "score": 3, "hardGate": false, "reason": "Names read well. One boolean, covered by a card.", "collapsed": true, "spotCheck": false },
     { "id": "tests", "name": "Tests", "group": "detail", "state": "awaiting-build", "score": null, "hardGate": false, "reason": "Unit tests run once CI is green.", "collapsed": false, "spotCheck": false },
     { "id": "security", "name": "Secrets", "group": "sign-off", "state": "ran", "score": 1, "hardGate": false, "reason": "gitleaks found nothing.", "collapsed": true, "spotCheck": false },
+    { "id": "compliance", "name": "Compliance", "group": "sign-off", "state": "ran", "score": null, "hardGate": true, "reason": "A hashed email goes to Braze on a new event.", "collapsed": false, "spotCheck": false },
     { "id": "ci-cd", "name": "CI/CD and tooling", "group": "sign-off", "state": "ran", "score": null, "hardGate": true, "reason": "feature/promo/build.gradle.kts adds a dependency.", "collapsed": false, "spotCheck": false }
   ],
   "cards": [
@@ -73,7 +74,46 @@
       "context": [],
       "footnotes": [],
       "needsCodeOpened": false,
+      "dataFlow": null,
       "order": 0
+    },
+    {
+      "id": "compliance-braze-promo-expired",
+      "passId": "compliance",
+      "origin": "ai",
+      "title": "User data is heading to Braze.",
+      "explanation": "PromoViewModel sends a hashed email, the promo id and the country to Braze when someone sees an expired promo. Personal data leaving the app needs your name on it.",
+      "score": null,
+      "hardGate": true,
+      "evidence": [
+        {
+          "file": "feature/promo/src/main/kotlin/com/example/promo/PromoViewModel.kt",
+          "side": "new",
+          "startLine": 58,
+          "endLine": 62,
+          "snippet": "    if (consent.marketingOptIn) {\n      analytics.track(\"promo_expired_seen\",\n        \"email_hash\" to user.emailHash,\n        \"promo_id\" to promo.id,\n        \"country\" to user.country)"
+        }
+      ],
+      "context": [],
+      "footnotes": [
+        { "kind": "conventions", "label": "Personal data and analytics", "url": "https://github.com/example-org/app-mobile/blob/develop/conventions/sift.conventions.md#compliance" }
+      ],
+      "needsCodeOpened": false,
+      "dataFlow": {
+        "source": "PromoViewModel",
+        "through": "Analytics.track",
+        "destination": "Braze",
+        "fields": [
+          { "name": "email_hash", "pii": true },
+          { "name": "promo_id", "pii": false },
+          { "name": "country", "pii": false }
+        ],
+        "checks": [
+          { "label": "Behind the marketing_opt_in consent", "met": true },
+          { "label": "In the tracking plan", "met": true }
+        ]
+      },
+      "order": 1
     },
     {
       "id": "components-promo-card",
@@ -106,7 +146,8 @@
         { "kind": "conventions", "label": "Reuse before you build", "url": "https://github.com/example-org/app-mobile/blob/develop/conventions/sift.conventions.md#components" }
       ],
       "needsCodeOpened": true,
-      "order": 1
+      "dataFlow": null,
+      "order": 2
     },
     {
       "id": "asset-scalability-promo-art",
@@ -130,7 +171,8 @@
         { "kind": "platform-docs", "label": "Support different display sizes", "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive" }
       ],
       "needsCodeOpened": false,
-      "order": 2
+      "dataFlow": null,
+      "order": 3
     }
   ],
   "followUps": [],

@@ -52,6 +52,7 @@
         { "kind": "conventions", "label": "Tests prove behaviour", "url": "https://github.com/example-org/app-mobile/blob/develop/conventions/sift.conventions.md#tests" }
       ],
       "needsCodeOpened": false,
+      "dataFlow": null,
       "order": 0
     },
     {
@@ -76,6 +77,7 @@
         { "kind": "conventions", "label": "Single return", "url": "https://github.com/example-org/app-mobile/blob/develop/conventions/sift.conventions.md#style" }
       ],
       "needsCodeOpened": false,
+      "dataFlow": null,
       "order": 1
     }
   ],
