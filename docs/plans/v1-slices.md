@@ -27,6 +27,7 @@ Kotlin end to end. Kotlin Multiplatform for the shared models, Compose Multiplat
 | Collapse non-reviewables | code only | S3.3 |
 | Security (secrets) | code only (gitleaks), hard gate | S3.4 |
 | CI/CD and tooling changed | code only, hard gate | S3.4 |
+| Compliance (PII to analytics or Braze) | code trigger, AI data-flow summary, hard gate | S3.4, S4.3 |
 | Naming and style | AI, against the conventions file | S4.3 |
 | Tests | AI ("what this proves", trivial / over-mocked) | S4.3 |
 | Components (near-duplicate) | AI, Claude searches the repo | S4.3 |
@@ -105,7 +106,7 @@ The whole review flow clickable with no network and no AI.
 - **Done when:** the panel updates live as cards are swiped.
 
 ### S1.7 Hard-gate sign-off (desktop)
-- PlaySignoffDesktop, with v1's gates: Security shows the redacted hit, CI/CD shows the workflow or build-file diff. The canvas draws the Compliance example; same layout. What the gate is, change summary, "Why it's OK" field, Sign off as the reviewer's name, Send back to the author. Keep it visually distinct from primary actions.
+- PlaySignoffDesktop, with v1's gates: Compliance shows the data flow (from, through, leaves the app, fields with PII marked, checks), Security shows the redacted hit, CI/CD shows the workflow or build-file diff; same layout. What the gate is, change summary, "Why it's OK" field, Sign off as the reviewer's name, Send back to the author. Keep it visually distinct from primary actions.
 - **Done when:** a right swipe on a hard gate opens sign-off and records name and reason in the decisions file.
 
 ### S1.8 Red queue and submit bar
@@ -165,8 +166,8 @@ Prepare produces a valid bundle with no AI involved.
 - Three code-only passes writing passes[] entries with scores and one-line reasons.
 - **Done when:** each runs against a real PR and its output validates.
 
-### S3.4 Hard gates: secrets and CI/CD
-- gitleaks on the diff (redact any hit in snippets); CI/workflow/build-file change detection.
+### S3.4 Hard gates: secrets, CI/CD and compliance trigger
+- gitleaks on the diff (redact any hit in snippets); CI/workflow/build-file change detection; compliance trigger on analytics or Braze calls carrying fields the conventions file lists as PII.
 - **Done when:** a planted fake secret raises the Security gate with a redacted snippet.
 
 ### S3.5 Bundle writer
@@ -188,7 +189,7 @@ Prepare fills AI cards as passes finish; Cancel leaves nothing half-written.
 - **Done when:** queuing two PRs runs them in order, Cancel leaves no bundle, an empty fuel tank blocks Prepare.
 
 ### S4.3 AI passes
-- Naming and style (against conventions), Tests ("what this proves"), Components (near-duplicate, Claude searches the repo), build failure one-liner. Findings without valid evidence are dropped.
+- Naming and style (against conventions), Tests ("what this proves"), Components (near-duplicate, Claude searches the repo), compliance data-flow summary, build failure one-liner. Findings without valid evidence are dropped.
 - **Done when:** a real PR gets AI cards that fill in as passes finish, each with evidence on real diff lines.
 
 ### S4.4 Awaiting build and Refresh
@@ -236,5 +237,5 @@ A re-review shows follow-ups first with correct statuses.
 
 ## Gaps to settle while building
 
-- **Compliance hard gate moves after v1** (decided Nov 25). v1 hard gates are Security and CI/CD. The canvas still shows the Braze/PII compliance example on PlaySignoff, PlaySignoffDesktop and the review panel's "next hard gate" hint; the layout carries over unchanged.
+- **Compliance hard gate is back in v1** (decided Dec 16, reversing Nov 25). v1 hard gates are Security, Compliance and CI/CD. Code triggers it (analytics or Braze calls carrying fields the conventions file lists as PII); AI only summarises the data flow into the card's `dataFlow`.
 - **Mobile screens** (PlayMobile, PlaySignoff) are out of v1.

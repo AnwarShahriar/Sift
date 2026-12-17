@@ -88,6 +88,9 @@ internal class ReviewRules(private val root: JsonElement) {
                 }
             }
             card["context"].items.forEachIndexed { j, ctx -> lineRange("$at/context/$j", ctx) }
+            if (!card["dataFlow"].isNull && !card["hardGate"].bool) {
+                problem("$at/dataFlow", "only hard-gate (compliance) cards carry a data flow")
+            }
         }
     }
 

@@ -21,6 +21,10 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // The design fixtures live at the repo root; tests check they stay valid.
+    val fixtures = rootProject.layout.projectDirectory.dir("fixtures")
+    inputs.dir(fixtures)
+    systemProperty("sift.fixtures", fixtures.asFile.absolutePath)
 }
 
 // scripts/validate runs the validator straight on the JVM, so it gets clean output and a real exit code.
