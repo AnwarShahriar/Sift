@@ -197,6 +197,17 @@ One versioned rulebook, read by both the review tool and the coding agents, so e
 
 Rules a linter can enforce move to CI; rules that need judgment stay here as "worth a look".
 
+### Your own rules (decided Dec 16)
+
+Sift reviews the way its reviewer wants. It ships a default rulebook, and each reviewer layers their own on top, the way `AGENTS.md` or a `SKILL.md` shapes a coding agent.
+
+- **Defaults ship with Sift:** every pass, its rubric, its threshold (5) and the built-in hard gates.
+- **The reviewer's file wins.** Plain Markdown with front matter, e.g. `~/.config/sift/rules.md`. It can turn any pass on or off, change rubrics and thresholds, add style rules and sensitive paths, and override anything, hard gates included: Sift is mostly used by individuals, so the reviewer decides. Where the reviewer changes or adds something, theirs takes priority over the default.
+- **Visible, not silent.** A pass turned off is listed as skipped with "off in your rules", and a hard gate turned off says so, so a review never hides what it didn't check.
+- **Recorded.** `review.json` names the rulebooks and versions it was scored against, so changing your rules makes the cache miss and the next Prepare uses them.
+- **Rules are prompt text, never permissions.** A rulebook shapes what the worker looks for; it can't give the worker tools, read secrets or change where output goes.
+- **Later:** a **team rules** section (a file in the repo, read from the base branch so a PR can't loosen its own review, and how it combines with personal rules is still to discuss), and **custom passes** written in the rulebook (when it runs, what to look for, rubric), judged by AI with the same evidence rule as every other finding. The format leaves room for both from the start.
+
 ## Clients and tech stack (decided Nov 24)
 
 - **Desktop and mobile apps, built with Compose Multiplatform.** Android, iOS and desktop are all Stable in Compose Multiplatform; the web (Wasm) target is still Beta, so a browser client is not on the critical path.
