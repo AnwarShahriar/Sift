@@ -5,6 +5,7 @@ import kotlin.system.exitProcess
 
 private val USAGE = """usage: scripts/validate <bundle-dir | file>...
   A bundle dir (e.g. .sift/482 or fixtures/pr-482) is checked as a whole.
+  pr-list.json, the PR list, is checked on its own.
   A decisions.json given on its own is still cross-checked against the review.json beside it.
   Known files: ${BundleFile.entries.joinToString { it.fileName }}"""
 

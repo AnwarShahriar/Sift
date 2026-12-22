@@ -278,6 +278,7 @@
         "context",
         "footnotes",
         "needsCodeOpened",
+        "dataFlow",
         "order"
       ],
       "properties": {
@@ -306,6 +307,10 @@
           "description": "A right swipe counts only after the code was opened. Always true at score 7 and above.",
           "type": "boolean"
         },
+        "dataFlow": {
+          "description": "Compliance cards: where user data goes, shown on the sign-off screen. Null on every other card.",
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/dataFlow"}]
+        },
         "order": {"description": "Position in the deck, 0-based.", "type": "integer", "minimum": 0}
       },
       "allOf": [
@@ -323,6 +328,43 @@
           "then": {"properties": {"needsCodeOpened": {"const": true}}}
         }
       ]
+    },
+    "dataFlow": {
+      "description": "Code finds the call and the fields; AI only explains. Every step and field maps to the card's evidence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "through", "destination", "fields", "checks"],
+      "properties": {
+        "source": {"description": "Where the data comes from, e.g. PromoViewModel.", "$ref": "#/$defs/oneLine"},
+        "through": {"description": "The call that sends it, e.g. Analytics.track.", "$ref": "#/$defs/oneLine"},
+        "destination": {"description": "Where it leaves the app, e.g. Braze.", "$ref": "#/$defs/oneLine"},
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "pii"],
+            "properties": {
+              "name": {"$ref": "#/$defs/oneLine"},
+              "pii": {"description": "Personal data under the conventions file's list.", "type": "boolean"}
+            }
+          }
+        },
+        "checks": {
+          "description": "Safeguards found in code, e.g. behind a consent flag, in the tracking plan.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "met"],
+            "properties": {
+              "label": {"$ref": "#/$defs/oneLine"},
+              "met": {"type": "boolean"}
+            }
+          }
+        }
+      }
     },
     "diffEvidence": {
       "description": "A line range in the PR diff. side old = base version, new = head version (GitHub's LEFT / RIGHT).",

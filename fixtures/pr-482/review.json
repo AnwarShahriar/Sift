@@ -1,0 +1,180 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "pr": {
+      "number": 482,
+      "repo": "example-org/app-mobile",
+      "title": "Add expired state to onboarding promo",
+      "author": "promo-agent",
+      "url": "https://github.com/example-org/app-mobile/pull/482"
+    },
+    "headSha": "4f8a1c2e9b7d3a6f0c5e8b1d4a7f2c9e6b3d0a81",
+    "targetBranch": { "base": "epic/onboarding-v2", "expected": null, "check": "unknown", "releaseVersion": "v4.12" },
+    "preparedAt": "2026-12-16T09:42:00Z",
+    "worker": { "name": "claude-code", "version": "2.1.0", "model": "claude-opus-5-5" },
+    "conventionsVersion": "1",
+    "budgetUsed": { "units": 1, "inputTokens": 61400, "outputTokens": 4200 }
+  },
+  "status": {
+    "build": {
+      "state": "failing",
+      "failure": {
+        "step": "Gradle :shared:compileKotlinIosArm64",
+        "file": "shared/src/iosMain/kotlin/com/example/promo/PromoMapper.ios.kt",
+        "line": 22,
+        "message": "Unresolved reference 'Expired'.",
+        "likelyCause": "PromoState.Expired was added in androidMain only, so iOS can't see it.",
+        "origin": "code",
+        "logUrl": "https://github.com/example-org/app-mobile/actions/runs/9000482"
+      }
+    },
+    "review": "pending-build"
+  },
+  "passes": [
+    { "id": "target-branch", "name": "Target branch", "group": "gates", "state": "ran", "score": 1, "hardGate": false, "reason": "epic/onboarding-v2, ships in v4.12.", "collapsed": true, "spotCheck": false },
+    { "id": "impact-map", "name": "Impact map", "group": "context", "state": "ran", "score": 2, "hardGate": false, "reason": "No sensitive paths. Mostly feature/promo.", "collapsed": true, "spotCheck": false },
+    { "id": "collapse-non-reviewables", "name": "Non-reviewables", "group": "context", "state": "ran", "score": 1, "hardGate": false, "reason": "3 SVGs and 1 generated file tucked away.", "collapsed": true, "spotCheck": false },
+    { "id": "asset-scalability", "name": "Asset scalability", "group": "visual", "state": "ran", "score": 6, "hardGate": false, "reason": "Promo art has no max height, so it stretches on tablet.", "collapsed": false, "spotCheck": false },
+    { "id": "visual-proof", "name": "Visual proof", "group": "visual", "state": "awaiting-build", "score": null, "hardGate": false, "reason": "Screenshot tests run once CI is green.", "collapsed": false, "spotCheck": false },
+    { "id": "components", "name": "Components", "group": "structure", "state": "ran", "score": 7, "hardGate": false, "reason": "New PromoCard matches PromoBanner about 80%.", "collapsed": false, "spotCheck": false },
+    { "id": "first-party-apis", "name": "First-party APIs", "group": "structure", "state": "ran", "score": 1, "hardGate": false, "reason": "No custom code or new library overlaps a platform API.", "collapsed": true, "spotCheck": false },
+    { "id": "architecture-fit", "name": "Architecture fit", "group": "structure", "state": "ran", "score": 2, "hardGate": false, "reason": "Matches the SettingsScreen pattern.", "collapsed": true, "spotCheck": false },
+    { "id": "logic-placement", "name": "Logic placement", "group": "structure", "state": "ran", "score": 3, "hardGate": false, "reason": "Expiry check lives on Promo, not the ViewModel.", "collapsed": true, "spotCheck": false },
+    { "id": "naming", "name": "Naming and style", "group": "detail", "state": "ran", "score": 3, "hardGate": false, "reason": "Names read well. One boolean, covered by a card.", "collapsed": true, "spotCheck": false },
+    { "id": "tests", "name": "Tests", "group": "detail", "state": "awaiting-build", "score": null, "hardGate": false, "reason": "Unit tests run once CI is green.", "collapsed": false, "spotCheck": false },
+    { "id": "security", "name": "Secrets", "group": "sign-off", "state": "ran", "score": 1, "hardGate": false, "reason": "gitleaks found nothing.", "collapsed": true, "spotCheck": false },
+    { "id": "compliance", "name": "Compliance", "group": "sign-off", "state": "ran", "score": null, "hardGate": true, "reason": "A hashed email goes to Braze on a new event.", "collapsed": false, "spotCheck": false },
+    { "id": "ci-cd", "name": "CI/CD and tooling", "group": "sign-off", "state": "ran", "score": null, "hardGate": true, "reason": "feature/promo/build.gradle.kts adds a dependency.", "collapsed": false, "spotCheck": false }
+  ],
+  "cards": [
+    {
+      "id": "ci-cd-promo-build-file",
+      "passId": "ci-cd",
+      "origin": "code",
+      "title": "Build file changed",
+      "explanation": "feature/promo/build.gradle.kts adds lottie-compose for the expired animation. Build-file changes need your name on them.",
+      "score": null,
+      "hardGate": true,
+      "evidence": [
+        {
+          "file": "feature/promo/build.gradle.kts",
+          "side": "new",
+          "startLine": 31,
+          "endLine": 32,
+          "snippet": "    implementation(libs.compose.material3)\n    implementation(libs.lottie.compose)"
+        },
+        {
+          "file": "gradle/libs.versions.toml",
+          "side": "new",
+          "startLine": 48,
+          "endLine": 48,
+          "snippet": "lottie-compose = { module = \"com.airbnb.android:lottie-compose\", version = \"6.6.2\" }"
+        }
+      ],
+      "context": [],
+      "footnotes": [],
+      "needsCodeOpened": false,
+      "dataFlow": null,
+      "order": 0
+    },
+    {
+      "id": "compliance-braze-promo-expired",
+      "passId": "compliance",
+      "origin": "ai",
+      "title": "User data is heading to Braze.",
+      "explanation": "PromoViewModel sends a hashed email, the promo id and the country to Braze when someone sees an expired promo. Personal data leaving the app needs your name on it.",
+      "score": null,
+      "hardGate": true,
+      "evidence": [
+        {
+          "file": "feature/promo/src/main/kotlin/com/example/promo/PromoViewModel.kt",
+          "side": "new",
+          "startLine": 58,
+          "endLine": 62,
+          "snippet": "    if (consent.marketingOptIn) {\n      analytics.track(\"promo_expired_seen\",\n        \"email_hash\" to user.emailHash,\n        \"promo_id\" to promo.id,\n        \"country\" to user.country)"
+        }
+      ],
+      "context": [],
+      "footnotes": [
+        { "kind": "conventions", "label": "Personal data and analytics", "url": "https://github.com/example-org/app-mobile/blob/develop/conventions/sift.conventions.md#compliance" }
+      ],
+      "needsCodeOpened": false,
+      "dataFlow": {
+        "source": "PromoViewModel",
+        "through": "Analytics.track",
+        "destination": "Braze",
+        "fields": [
+          { "name": "email_hash", "pii": true },
+          { "name": "promo_id", "pii": false },
+          { "name": "country", "pii": false }
+        ],
+        "checks": [
+          { "label": "Behind the marketing_opt_in consent", "met": true },
+          { "label": "In the tracking plan", "met": true }
+        ]
+      },
+      "order": 1
+    },
+    {
+      "id": "components-promo-card",
+      "passId": "components",
+      "origin": "ai",
+      "title": "PromoCard is PromoBanner wearing a hat.",
+      "explanation": "They match about 80%. Give PromoBanner an Expired variant and skip ~140 new lines.",
+      "score": 7,
+      "hardGate": false,
+      "evidence": [
+        {
+          "file": "feature/promo/src/main/kotlin/com/example/promo/ui/PromoCard.kt",
+          "side": "new",
+          "startLine": 12,
+          "endLine": 15,
+          "snippet": "fun PromoCard(\n  promo: Promo,\n  isExpired: Boolean,\n  onCta: () -> Unit,"
+        }
+      ],
+      "context": [
+        {
+          "file": "feature/promo/src/main/kotlin/com/example/promo/ui/PromoBanner.kt",
+          "sha": "4f8a1c2e9b7d3a6f0c5e8b1d4a7f2c9e6b3d0a81",
+          "startLine": 18,
+          "endLine": 21,
+          "snippet": "fun PromoBanner(\n  promo: Promo,\n  variant: PromoVariant,\n  onCta: () -> Unit,",
+          "label": "Existing PromoBanner · 80% match"
+        }
+      ],
+      "footnotes": [
+        { "kind": "conventions", "label": "Reuse before you build", "url": "https://github.com/example-org/app-mobile/blob/develop/conventions/sift.conventions.md#components" }
+      ],
+      "needsCodeOpened": true,
+      "dataFlow": null,
+      "order": 2
+    },
+    {
+      "id": "asset-scalability-promo-art",
+      "passId": "asset-scalability",
+      "origin": "ai",
+      "title": "Banner grows on tablet",
+      "explanation": "The promo art fills the width at 16:9 with no max height, so on a tablet it takes most of the screen.",
+      "score": 6,
+      "hardGate": false,
+      "evidence": [
+        {
+          "file": "feature/promo/src/main/kotlin/com/example/promo/ui/PromoCard.kt",
+          "side": "new",
+          "startLine": 34,
+          "endLine": 37,
+          "snippet": "    Image(\n      painter = painterResource(promo.art),\n      contentDescription = null,\n      modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),"
+        }
+      ],
+      "context": [],
+      "footnotes": [
+        { "kind": "platform-docs", "label": "Support different display sizes", "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive" }
+      ],
+      "needsCodeOpened": false,
+      "dataFlow": null,
+      "order": 3
+    }
+  ],
+  "followUps": [],
+  "delta": null
+}

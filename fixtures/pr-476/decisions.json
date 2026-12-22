@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "pr": { "number": 476, "repo": "example-org/app-mobile" },
+    "reviewer": "sift-reviewer",
+    "updatedAt": "2026-12-16T10:05:00Z"
+  },
+  "round": null,
+  "tracked": [
+    {
+      "id": "c-crop-shape-enum",
+      "type": "change-requested",
+      "text": "Use an enum for the crop shape, not isCircle. Free-form is coming.",
+      "file": "feature/profile/src/main/kotlin/com/example/profile/crop/CropView.kt",
+      "side": "new",
+      "startLine": 33,
+      "endLine": 33,
+      "commit": "7c1d9e3b5a2f8406e9b3c7d1a5f2e8b4c6d0a392",
+      "thread": { "id": "PRRT_kwDOfix476a", "url": "https://github.com/example-org/app-mobile/pull/476#discussion_r1901" },
+      "createdAt": "2026-12-14T11:30:00Z",
+      "status": "open",
+      "closedAt": null
+    },
+    {
+      "id": "c-tiny-images",
+      "type": "question",
+      "text": "What happens with tiny images, say under 64 px?",
+      "file": "feature/profile/src/main/kotlin/com/example/profile/crop/CropView.kt",
+      "side": "new",
+      "startLine": 41,
+      "endLine": 44,
+      "commit": "7c1d9e3b5a2f8406e9b3c7d1a5f2e8b4c6d0a392",
+      "thread": { "id": "PRRT_kwDOfix476b", "url": "https://github.com/example-org/app-mobile/pull/476#discussion_r1902" },
+      "createdAt": "2026-12-14T11:30:00Z",
+      "status": "open",
+      "closedAt": null
+    },
+    {
+      "id": "c-exif-repository",
+      "type": "change-requested",
+      "text": "Move the EXIF rotation into PhotoRepository so the ViewModel stays dumb.",
+      "file": "feature/profile/src/main/kotlin/com/example/profile/ProfilePhotoViewModel.kt",
+      "side": "new",
+      "startLine": 47,
+      "endLine": 52,
+      "commit": "7c1d9e3b5a2f8406e9b3c7d1a5f2e8b4c6d0a392",
+      "thread": { "id": "PRRT_kwDOfix476c", "url": "https://github.com/example-org/app-mobile/pull/476#discussion_r1903" },
+      "createdAt": "2026-12-14T11:30:00Z",
+      "status": "open",
+      "closedAt": null
+    },
+    {
+      "id": "c-portrait-test",
+      "type": "change-requested",
+      "text": "Add a test with a portrait image; the cropper assumes landscape.",
+      "file": null,
+      "side": null,
+      "startLine": null,
+      "endLine": null,
+      "commit": "7c1d9e3b5a2f8406e9b3c7d1a5f2e8b4c6d0a392",
+      "thread": { "id": "PRRT_kwDOfix476d", "url": "https://github.com/example-org/app-mobile/pull/476#discussion_r1904" },
+      "createdAt": "2026-12-14T11:30:00Z",
+      "status": "open",
+      "closedAt": null
+    }
+  ]
+}
